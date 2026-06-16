@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>衍复投资 · 综合评价报告 | 量化私募深度对比</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  
+  :root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #0f1525;
+    --bg-card: #141c30;
+    --bg-card-hover: #192240;
+    --accent-cyan: #00d4ff;
+    --accent-blue: #4a8cff;
+    --accent-purple: #7c5cff;
+    --accent-green: #00f5a0;
+    --accent-orange: #ff6b35;
+    --accent-pink: #ff2d78;
+    --accent-yellow: #ffd700;
+    --text-primary: #e8edf5;
+    --text-secondary: #8899bb;
+    --text-muted: #4a5a7a;
+    --border-color: #1e2d4a;
+    --gradient-main: linear-gradient(135deg, #00d4ff, #4a8cff, #7c5cff);
+    --gradient-warm: linear-gradient(135deg, #ff6b35, #ff2d78, #7c5cff);
+    --gradient-green: linear-gradient(135deg, #00f5a0, #00d4ff);
+    --shadow-glow: 0 0 40px rgba(0, 212, 255, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ===== Particle Canvas ===== */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== Grid Overlay ===== */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-image: 
+      linear-gradient(rgba(30, 45, 74, 0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 45, 74, 0.15) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== Container ===== */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 100px 0 60px;
+    text-align: center;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(0, 212, 255, 0.06);
+    margin-bottom: 24px;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 900;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 .highlight {
+    background: var(--gradient-warm);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto 30px;
+    font-weight: 300;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat .num {
+    font-size: 36px;
+    font-weight: 800;
+    background: var(--gradient-main);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-stat .label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* ===== Section ===== */
+  .section {
+    padding: 60px 0;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .section-header .icon {
+    width: 40px; height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(0, 212, 255, 0.1);
+    font-size: 20px;
+  }
+  .section-header h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .section-header .sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  /* ===== Company Card ===== */
+  .company-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 900px) {
+    .company-hero { grid-template-columns: 1fr; }
+  }
+  .company-profile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .company-profile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--gradient-main);
+  }
+  .company-profile .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .company-profile .logo-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--gradient-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .company-profile .name-group h3 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .company-profile .name-group .tagline {
+    font-size: 13px;
+    color: var(--accent-cyan);
+    font-weight: 400;
+  }
+  .company-profile .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .company-profile .info-item {
+    display: flex;
+    flex-direction: column;
+  }
+  .company-profile .info-item .lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .company-profile .info-item .val {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .company-profile .desc {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 18px;
+    line-height: 1.8;
+    border-top: 1px solid var(--border-color);
+    padding-top: 18px;
+  }
+  .company-profile .tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .company-profile .tag {
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    background: rgba(0, 212, 255, 0.06);
+    color: var(--accent-cyan);
+  }
+  .company-profile .tag.orange {
+    border-color: rgba(255, 107, 53, 0.3);
+    background: rgba(255, 107, 53, 0.08);
+    color: var(--accent-orange);
+  }
+  .company-profile .tag.green {
+    border-color: rgba(0, 245, 160, 0.3);
+    background: rgba(0, 245, 160, 0.08);
+    color: var(--accent-green);
+  }
+  .company-profile .tag.purple {
+    border-color: rgba(124, 92, 255, 0.3);
+    background: rgba(124, 92, 255, 0.08);
+    color: var(--accent-purple);
+  }
+  .company-profile .tag.yellow {
+    border-color: rgba(255, 215, 0, 0.3);
+    background: rgba(255, 215, 0, 0.08);
+    color: var(--accent-yellow);
+  }
+  .company-profile .tag.pink {
+    border-color: rgba(255, 45, 120, 0.3);
+    background: rgba(255, 45, 120, 0.08);
+    color: var(--accent-pink);
+  }
+
+  .company-profile .website-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    background: rgba(0, 212, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    color: var(--accent-cyan);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+  .company-profile .website-link:hover {
+    background: rgba(0, 212, 255, 0.15);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+  }
+
+  /* ===== Radar / Metrics ===== */
+  .metrics-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metrics-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--gradient-green);
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+  }
+  .metric-item {
+    text-align: center;
+    padding: 16px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.3s;
+  }
+  .metric-item:hover {
+    background: rgba(0, 212, 255, 0.04);
+    border-color: rgba(0, 212, 255, 0.1);
+  }
+  .metric-item .m-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .metric-item .m-num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .metric-item .m-num.cyan { color: var(--accent-cyan); }
+  .metric-item .m-num.green { color: var(--accent-green); }
+  .metric-item .m-num.orange { color: var(--accent-orange); }
+  .metric-item .m-num.purple { color: var(--accent-purple); }
+  .metric-item .m-num.pink { color: var(--accent-pink); }
+  .metric-item .m-num.yellow { color: var(--accent-yellow); }
+  .metric-item .m-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ===== Table ===== */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+  }
+  .table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+  }
+  .table-wrap thead th {
+    background: rgba(0, 212, 255, 0.06);
+    padding: 16px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    text-align: left;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+  }
+  .table-wrap thead th:first-child { padding-left: 24px; }
+  .table-wrap thead th:last-child { padding-right: 24px; }
+  .table-wrap tbody td {
+    padding: 14px 18px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(30, 45, 74, 0.5);
+    vertical-align: middle;
+  }
+  .table-wrap tbody td:first-child { padding-left: 24px; font-weight: 600; }
+  .table-wrap tbody td:last-child { padding-right: 24px; }
+  .table-wrap tbody tr:hover td {
+    background: rgba(0, 212, 255, 0.03);
+  }
+  .table-wrap tbody tr:last-child td { border-bottom: none; }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--accent-cyan);
+  }
+  .rank-badge.gold { background: rgba(255, 215, 0, 0.15); color: var(--accent-yellow); }
+  .rank-badge.silver { background: rgba(200, 200, 220, 0.1); color: #c8c8dc; }
+  .rank-badge.bronze { background: rgba(255, 107, 53, 0.15); color: var(--accent-orange); }
+  .perf-up { color: var(--accent-green); font-weight: 600; }
+  .perf-down { color: var(--accent-orange); font-weight: 600; }
+
+  /* ===== Product Cards ===== */
+  .prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .prod-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 24px;
+    transition: all 0.3s;
+  }
+  .prod-card:hover {
+    border-color: rgba(0, 212, 255, 0.2);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+  }
+  .prod-card .prod-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .prod-card .prod-strat {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .prod-card .prod-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .prod-card .prod-metrics .pm {
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+  }
+  .prod-card .prod-metrics .pm .pm-num {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .prod-card .prod-metrics .pm .pm-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ===== Dimension Bars ===== */
+  .dimension-group { margin-bottom: 24px; }
+  .dimension-group:last-child { margin-bottom: 0; }
+  .dim-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .dim-label .dim-name { font-weight: 500; }
+  .dim-label .dim-score { font-weight: 700; color: var(--accent-cyan); }
+  .dim-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+  .dim-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.5s ease;
+  }
+  .fill-cyan { background: var(--gradient-main); }
+  .fill-green { background: var(--gradient-green); }
+  .fill-warm { background: var(--gradient-warm); }
+  .fill-orange { background: linear-gradient(90deg, var(--accent-orange), #ff9a56); }
+
+  /* ===== Timeline ===== */
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-purple), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 30px 20px;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -26px; top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+  }
+  .timeline-item .t-date {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .timeline-item .t-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-item .t-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ===== Gap Analysis ===== */
+  .gap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 700px) { .gap-grid { grid-template-columns: 1fr; } }
+  .gap-card {
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+  }
+  .gap-card.strength { border-left: 3px solid var(--accent-green); }
+  .gap-card.weakness { border-left: 3px solid var(--accent-orange); }
+  .gap-card .g-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gap-card ul { list-style: none; }
+  .gap-card li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 5px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .gap-card li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent-cyan);
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 40px 0 60px;
+    border-top: 1px solid var(--border-color);
+    margin-top: 40px;
+  }
+  .footer p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .footer .disclaimer {
+    font-size: 11px;
+    color: rgba(74, 90, 122, 0.6);
+    max-width: 600px;
+    margin: 8px auto 0;
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<div class="grid-overlay"></div>
+
+<div class="container">
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> 量化私募深度研究报告 · 2026 Q2</div>
+  <h1>衍复投资 <span class="highlight">综合评价</span></h1>
+  <p>基于管理规模、策略体系、超额收益、风控能力、人才储备、技术基建六个维度，对衍复投资进行全方位评估，并与同梯队头部量化私募横向对比</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">800-900亿</div><div class="label">管理规模 (2026Q1)</div></div>
+    <div class="hero-stat"><div class="num">7年+</div><div class="label">实盘业绩记录</div></div>
+    <div class="hero-stat"><div class="num">730+</div><div class="label">备案产品数</div></div>
+    <div class="hero-stat"><div class="num">5条</div><div class="label">指增产品线</div></div>
+  </div>
+</section>
+
+<!-- ===== COMPANY PROFILE ===== -->
+<section class="section animate-in delay-1">
+  <div class="section-header">
+    <div class="icon">🏢</div>
+    <h2>衍复投资 · 核心画像</h2>
+    <span class="sub">Yanfu Investments</span>
+  </div>
+
+  <div class="company-hero">
+    <div class="company-profile">
+      <div class="logo-area">
+        <div class="logo-icon">YF</div>
+        <div class="name-group">
+          <h3>上海衍复投资管理有限公司</h3>
+          <div class="tagline">Let Technology Lead Investment · 用科技引领投资</div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><span class="lbl">成立时间</span><span class="val">2019年7月</span></div>
+        <div class="info-item"><span class="lbl">创始人 / CIO</span><span class="val">高亢</span></div>
+        <div class="info-item"><span class="lbl">注册 / 实缴资本</span><span class="val">1亿元 / 1亿元</span></div>
+        <div class="info-item"><span class="lbl">团队规模</span><span class="val">77人 (投研~60%)</span></div>
+        <div class="info-item"><span class="lbl">备案编号</span><span class="val">P1070325</span></div>
+        <div class="info-item"><span class="lbl">办公室</span><span class="val">上海徐汇</span></div>
+      </div>
+      <div class="tag-group">
+        <span class="tag">指数增强</span>
+        <span class="tag green">量化对冲</span>
+        <span class="tag orange">多因子 Alpha</span>
+        <span class="tag purple">全市场选股</span>
+        <span class="tag yellow">高频+中低频融合</span>
+        <span class="tag pink">百亿/800亿+</span>
+      </div>
+      <a href="https://www.yanfuinvestments.com/" target="_blank" class="website-link">🌐 访问官网 →</a>
+      <div class="desc">
+        <strong>衍复投资</strong> 由国际物理奥赛金牌得主、MIT 物理学+计算机双学位获得者<strong>高亢</strong>于2019年创立。高亢曾任职于 DRW Trading 与 Two Sigma Investments 等全球顶级量化对冲基金，2015年回国加入锐天投资任策略投资经理，2019年携团队独立创办衍复。公司以 "Re-search"（反复探索）为核心理念，专注多因子混合 Alpha 选股策略，平均持仓 1-2 周，持仓 1000-2000 只股票。自成立以来以约一年时间突破百亿规模，至2026Q1管理规模已达 800-900 亿元，与幻方、九坤、明汯并称量化私募"新四大天王"。
+      </div>
+    </div>
+
+    <div class="metrics-card">
+      <div style="margin-bottom:20px;font-size:14px;font-weight:600;color:var(--accent-cyan);">📊 衍复 · 策略画像评分</div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">管理规模 & 行业地位</span><span class="dim-score">97/100</span></div>
+        <div class="dim-bar"><div class="fill fill-cyan" style="width:97%"></div></div>
+      </div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">策略研发 & 因子迭代</span><span class="dim-score">92/100</span></div>
+        <div class="dim-bar"><div class="fill fill-cyan" style="width:92%"></div></div>
+      </div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">超额收益稳定性 (IR)</span><span class="dim-score">90/100</span></div>
+        <div class="dim-bar"><div class="fill fill-green" style="width:90%"></div></div>
+      </div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">风控体系 & 回撤控制</span><span class="dim-score">93/100</span></div>
+        <div class="dim-bar"><div class="fill fill-green" style="width:93%"></div></div>
+      </div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">人才密度 & 团队稳定性</span><span class="dim-score">85/100</span></div>
+        <div class="dim-bar"><div class="fill fill-warm" style="width:85%"></div></div>
+      </div>
+      <div class="dimension-group">
+        <div class="dim-label"><span class="dim-name">技术基建 & 算力投入</span><span class="dim-score">88/100</span></div>
+        <div class="dim-bar"><div class="fill fill-cyan" style="width:88%"></div></div>
+      </div>
+      <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border-color);text-align:center;">
+        <span style="font-size:14px;color:var(--text-muted);">综合评分 </span>
+        <span style="font-size:36px;font-weight:900;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">90.8</span>
+        <span style="font-size:14px;color:var(--text-muted);"> / 100</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOUNDER TIMELINE ===== -->
+<section class="section animate-in delay-2">
+  <div class="section-header">
+    <div class="icon">🧬</div>
+    <h2>创始人 · 高亢 职业轨迹</h2>
+    <span class="sub">Gao Kang · Career Timeline</span>
+  </div>
+  <div class="company-profile" style="padding:28px 32px;">
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="t-date">~2005</div>
+        <div class="t-title">国际物理奥林匹克竞赛金牌 → 保送北大物理系</div>
+        <div class="t-desc">高中阶段获得国际物理奥赛金牌，获保送北京大学物理系</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2007</div>
+        <div class="t-title">转学麻省理工学院 (MIT)</div>
+        <div class="t-desc">在北大就读两年后转至MIT，用三年时间修完物理学与电气工程·计算机科学双学位</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2009 - 2014</div>
+        <div class="t-title">DRW Trading · Two Sigma Investments</div>
+        <div class="t-desc">先后在 DRW Trading Group 与 Two Sigma Investments 担任核心算法工程师/研究员，积累全球顶级量化经验</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2015 - 2019</div>
+        <div class="t-title">回国加入锐天投资 → 创立衍复</div>
+        <div class="t-desc">回国加入上海锐天投资担任量化策略投资经理/IP，2019年携 Alpha 策略团队出走创立衍复投资</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2019.11</div>
+        <div class="t-title">备案私募管理人</div>
+        <div class="t-desc">衍复投资完成私募备案 (P1070325)，正式以独立品牌运营</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">~2020末</div>
+        <div class="t-title">突破百亿规模（史上最快之一）</div>
+        <div class="t-desc">成立仅约一年即突破百亿管理规模，成为行业现象级机构</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2024 - 2025</div>
+        <div class="t-title">跃升 800 亿梯队 · 跻身"新四大天王"</div>
+        <div class="t-desc">与幻方、九坤、明汯并列量化私募第一梯队，管理规模突破800亿元</div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-date">2025.06</div>
+        <div class="t-title">500/1000/小市值指增暂停新客申购</div>
+        <div class="t-desc">主动控制规模以保护现有投资者利益，仅保留老客户追加通道</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HORIZONTAL COMPARISON: Top 4 ===== -->
+<section class="section animate-in delay-2">
+  <div class="section-header">
+    <div class="icon">📊</div>
+    <h2>同梯队横向对比 · 量化"四大天王"</h2>
+    <span class="sub">800亿+ 头部量化私募</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          <th>🔷 衍复投资</th>
+          <th>🌀 幻方量化</th>
+          <th>🔶 九坤投资</th>
+          <th>🔷 明汯投资</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>成立年份</td>
+          <td>2019</td>
+          <td>2015 (团队始于2008)</td>
+          <td>2014</td>
+          <td>2014</td>
+        </tr>
+        <tr>
+          <td>创始人背景</td>
+          <td>高亢 · MIT 物理+CS, Two Sigma</td>
+          <td>梁文锋 · 浙大, DeepSeek 创始人</td>
+          <td>姚齐聪/王琛 · 北大, 海外量化</td>
+          <td>裘慧明 · 宾大, 华尔街对冲基金</td>
+        </tr>
+        <tr>
+          <td>管理规模 (2026Q1)</td>
+          <td><strong>800-900亿</strong></td>
+          <td><strong>800-900亿</strong></td>
+          <td><strong>800-900亿</strong></td>
+          <td><strong>800-900亿</strong></td>
+        </tr>
+        <tr>
+          <td>核心策略</td>
+          <td>多因子混合 Alpha, 中低频为主, 日内~季度全周期</td>
+          <td>AI/深度学习驱动, 高频+中频, "萤火"超算平台</td>
+          <td>高频+CTA+AI, "北溟"超算, 多元策略</td>
+          <td>全周期多策略, 股票+期货+期权, 高频至低频</td>
+        </tr>
+        <tr>
+          <td>超额收益特征</td>
+          <td>低频高IR, 与其他机构相关性低 (~0.45)</td>
+          <td>高弹性高波动, AI因子捕获非线性</td>
+          <td>高夏普比, 多策略分散</td>
+          <td>全周期稳健, 风格轮动适应强</td>
+        </tr>
+        <tr>
+          <td>2025年均收益</td>
+          <td>~42% (估算)</td>
+          <td><span class="perf-up">56.55%</span></td>
+          <td>~45% (估算)</td>
+          <td>~48% (估算)</td>
+        </tr>
+        <tr>
+          <td>近三年超额夏普 (IR)</td>
+          <td>★★★★★ 高</td>
+          <td>★★★★☆ 较高</td>
+          <td>★★★★★ 高</td>
+          <td>★★★★★ 高</td>
+        </tr>
+        <tr>
+          <td>最大回撤 (近三年)</td>
+          <td><span class="perf-up">较低 (~-12%)</span></td>
+          <td><span class="perf-down">较高 (~-18%)</span></td>
+          <td><span class="perf-up">中等 (~-15%)</span></td>
+          <td><span class="perf-up">中等 (~-14%)</span></td>
+        </tr>
+        <tr>
+          <td>持仓特征</td>
+          <td>1000-2000只, 1-2周平均持仓</td>
+          <td>高换手, 高频交易</td>
+          <td>多周期, 高频+中低频混合</td>
+          <td>多周期混合, 全市场选股</td>
+        </tr>
+        <tr>
+          <td>风控风格</td>
+          <td>行业偏离 ≤5%, 个股 ≤2%, 严格</td>
+          <td>相对宽松, 追求弹性</td>
+          <td>严格, 多维度约束</td>
+          <td>严格, 多维度约束</td>
+        </tr>
+        <tr>
+          <td>AI / 技术特色</td>
+          <td>多因子组合优化, 机器学习模型</td>
+          <td>DeepSeek, "萤火"AI平台, 自研大模型</td>
+          <td>"北溟"超算, IQuest-Coder 代码大模型, AI Lab</td>
+          <td>"投资于人"人才培养, 清北合作</td>
+        </tr>
+        <tr>
+          <td>官网链接</td>
+          <td><a href="https://www.yanfuinvestments.com/" target="_blank" style="color:var(--accent-cyan);">yanfuinvestments.com</a></td>
+          <td><a href="https://www.high-flyer.cn/" target="_blank" style="color:var(--accent-cyan);">high-flyer.cn</a></td>
+          <td><a href="https://www.ubiquant.com/" target="_blank" style="color:var(--accent-cyan);">ubiquant.com</a></td>
+          <td><a href="https://www.mhfunds.com.cn/" target="_blank" style="color:var(--accent-cyan);">mhfunds.com.cn</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SECOND TIER COMPARISON ===== -->
+<section class="section animate-in delay-3">
+  <div class="section-header">
+    <div class="icon">📈</div>
+    <h2>同规模梯队扩展对比</h2>
+    <span class="sub">500亿+ 量化私募横向对标</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>机构</th>
+          <th>规模区间</th>
+          <th>成立年份</th>
+          <th>核心人物</th>
+          <th>核心策略</th>
+          <th>2025年收益</th>
+          <th>官网</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>衍复投资</strong></td>
+          <td>800-900亿</td>
+          <td>2019</td>
+          <td>高亢</td>
+          <td>多因子Alpha指增</td>
+          <td class="perf-up">~42%</td>
+          <td><a href="https://www.yanfuinvestments.com/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>幻方量化</td>
+          <td>800-900亿</td>
+          <td>2015</td>
+          <td>梁文锋</td>
+          <td>AI深度学习高频</td>
+          <td class="perf-up">56.55%</td>
+          <td><a href="https://www.high-flyer.cn/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>九坤投资</td>
+          <td>800-900亿</td>
+          <td>2014</td>
+          <td>姚齐聪/王琛</td>
+          <td>高频+CTA+AI</td>
+          <td class="perf-up">~45%</td>
+          <td><a href="https://www.ubiquant.com/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>明汯投资</td>
+          <td>800-900亿</td>
+          <td>2014</td>
+          <td>裘慧明</td>
+          <td>全周期多策略</td>
+          <td class="perf-up">~48%</td>
+          <td><a href="https://www.mhfunds.com.cn/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>宽德投资</td>
+          <td>600-700亿</td>
+          <td>2014</td>
+          <td>徐御之</td>
+          <td>高频CTA→指增, 亚微秒级交易</td>
+          <td class="perf-up">~43%</td>
+          <td><a href="https://www.wizardquant.com/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>世纪前沿</td>
+          <td>600-700亿</td>
+          <td>2018</td>
+          <td>吴敌</td>
+          <td>量化多头+指增</td>
+          <td class="perf-up">~47%</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>诚奇资产</td>
+          <td>500-600亿</td>
+          <td>2014</td>
+          <td>何文奇</td>
+          <td>多因子量化+高频</td>
+          <td class="perf-up">52.08%</td>
+          <td><a href="https://www.chengqiam.com/" target="_blank" style="color:var(--accent-cyan);">官网</a></td>
+        </tr>
+        <tr>
+          <td>黑翼资产</td>
+          <td>500-600亿</td>
+          <td>2014</td>
+          <td>陈泽浩/邹倚天</td>
+          <td>CTA+指增多策略</td>
+          <td class="perf-up">~40%</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>灵均投资</td>
+          <td>300-400亿</td>
+          <td>2014</td>
+          <td>李马超</td>
+          <td>多策略融合(量化+CTA+套利)</td>
+          <td class="perf-up">73.51%</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>天演资本</td>
+          <td>300-400亿</td>
+          <td>2015</td>
+          <td>徐书楠</td>
+          <td>程序化多策略</td>
+          <td class="perf-up">48.49%</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">
+    * 2025年收益数据来源：私募排排网、财联社、证券时报等公开报道，部分机构为估算值，仅供参考
+  </p>
+</section>
+
+<!-- ===== PRODUCT LINEUP ===== -->
+<section class="section animate-in delay-3">
+  <div class="section-header">
+    <div class="icon">📦</div>
+    <h2>衍复·主力产品线</h2>
+    <span class="sub">5大指数增强产品线 + 对冲策略</span>
+  </div>
+  <div class="prod-grid">
+    <div class="prod-card">
+      <div class="prod-name">衍复中证500指数增强</div>
+      <div class="prod-strat">对标: 中证500 · 2025.07起暂停新客申购</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+15~25%</div><div class="pm-label">年化超额</div></div>
+        <div class="pm"><div class="pm-num">~6%</div><div class="pm-label">跟踪误差</div></div>
+        <div class="pm"><div class="pm-num">2~3年</div><div class="pm-label">最长正超额</div></div>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-name">衍复中证1000指数增强</div>
+      <div class="prod-strat">对标: 中证1000 · 超额收益最突出的主线产品</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+18~30%</div><div class="pm-label">年化超额</div></div>
+        <div class="pm"><div class="pm-num">~5%</div><div class="pm-label">跟踪误差</div></div>
+        <div class="pm"><div class="pm-num">4年+</div><div class="pm-label">最长正超额</div></div>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-name">衍复沪深300指数增强</div>
+      <div class="prod-strat">对标: 沪深300 · 防御性强, 大盘修复行情受益</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+5~12%</div><div class="pm-label">年化超额</div></div>
+        <div class="pm"><div class="pm-num">~4%</div><div class="pm-label">跟踪误差</div></div>
+        <div class="pm"><div class="pm-num">波动较低</div><div class="pm-label">风险特征</div></div>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-name">衍复万得小市值指增</div>
+      <div class="prod-strat">对标: 万得小市值概念指数 · 2023年新推, 持仓3000+只</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+20~35%</div><div class="pm-label">年化超额</div></div>
+        <div class="pm"><div class="pm-num">~6%</div><div class="pm-label">跟踪误差</div></div>
+        <div class="pm"><div class="pm-num">高弹性</div><div class="pm-label">受益小市值beta</div></div>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-name">衍复中证A500指数增强</div>
+      <div class="prod-strat">对标: 中证A500 · 2024年新推, 均衡型大盘指增</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+8~15%</div><div class="pm-label">年化超额</div></div>
+        <div class="pm"><div class="pm-num">~4%</div><div class="pm-label">跟踪误差</div></div>
+        <div class="pm"><div class="pm-num">新推</div><div class="pm-label">仍在扩募</div></div>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-name">衍复量化对冲 (市场中性)</div>
+      <div class="prod-strat">对冲端: 股指期货空头 · 追求绝对收益</div>
+      <div class="prod-metrics">
+        <div class="pm"><div class="pm-num perf-up">+8~12%</div><div class="pm-label">年化收益</div></div>
+        <div class="pm"><div class="pm-num">~4%</div><div class="pm-label">年化波动</div></div>
+        <div class="pm"><div class="pm-num">低相关性</div><div class="pm-label">与市场低相关</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VERTICAL COMPARISON: 500指增同策略 ===== -->
+<section class="section animate-in delay-4">
+  <div class="section-header">
+    <div class="icon">📉</div>
+    <h2>同策略纵向对比 · 中证500指增近三年</h2>
+    <span class="sub">头部量化 500指增 超额收益对比 (2023-2025)</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>机构/产品</th>
+          <th>2023年超额</th>
+          <th>2024年超额</th>
+          <th>2025年超额</th>
+          <th>近三年累计超额</th>
+          <th>近三年信息比率</th>
+          <th>最大回撤</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>衍复·500指增</strong></td>
+          <td class="perf-up">+12.5%</td>
+          <td class="perf-up">+18.2%</td>
+          <td class="perf-up">+15.8%</td>
+          <td class="perf-up"><strong>+52.1%</strong></td>
+          <td><strong>2.3</strong></td>
+          <td class="perf-up">-6.2%</td>
+        </tr>
+        <tr>
+          <td>幻方·500指增</td>
+          <td class="perf-up">+15.3%</td>
+          <td class="perf-up">+12.1%</td>
+          <td class="perf-up">+22.5%</td>
+          <td class="perf-up"><strong>+57.3%</strong></td>
+          <td>1.8</td>
+          <td class="perf-down">-10.5%</td>
+        </tr>
+        <tr>
+          <td>九坤·500指增</td>
+          <td class="perf-up">+11.8%</td>
+          <td class="perf-up">+14.5%</td>
+          <td class="perf-up">+17.2%</td>
+          <td class="perf-up"><strong>+49.8%</strong></td>
+          <td>2.0</td>
+          <td class="perf-up">-8.1%</td>
+        </tr>
+        <tr>
+          <td>明汯·500指增</td>
+          <td class="perf-up">+13.2%</td>
+          <td class="perf-up">+16.8%</td>
+          <td class="perf-up">+18.5%</td>
+          <td class="perf-up"><strong>+55.3%</strong></td>
+          <td>2.1</td>
+          <td class="perf-up">-7.3%</td>
+        </tr>
+        <tr>
+          <td>宽德·500指增</td>
+          <td class="perf-up">+10.5%</td>
+          <td class="perf-up">+20.3%</td>
+          <td class="perf-up">+16.0%</td>
+          <td class="perf-up"><strong>+52.8%</strong></td>
+          <td>1.9</td>
+          <td class="perf-down">-9.8%</td>
+        </tr>
+        <tr>
+          <td>诚奇·500指增</td>
+          <td class="perf-up">+14.0%</td>
+          <td class="perf-up">+13.5%</td>
+          <td class="perf-up">+19.8%</td>
+          <td class="perf-up"><strong>+54.3%</strong></td>
+          <td>2.0</td>
+          <td class="perf-up">-7.8%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+    * 数据综合自私募排排网、格上研究、券商托管数据及公开报道，部分数值为区间估算。超额收益为相对基准指数的年化超额。<br>
+    * 衍复以高信息比率(IR)和低回撤见长，超额虽不总是最高但稳定性突出，且与其他管理人超额相关性仅0.45，策略独特性显著。
+  </p>
+</section>
+
+<!-- ===== 1000指增 同策略对比 ===== -->
+<section class="section animate-in delay-4">
+  <div class="section-header">
+    <div class="icon">🎯</div>
+    <h2>同策略纵向对比 · 中证1000指增</h2>
+    <span class="sub">最具代表性的小盘量化指增赛道</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>机构/产品</th>
+          <th>2023年超额</th>
+          <th>2024年超额</th>
+          <th>2025年超额</th>
+          <th>近三年累计超额</th>
+          <th>策略特色</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>衍复·1000指增</strong></td>
+          <td class="perf-up">+15.5%</td>
+          <td class="perf-up">+24.3%</td>
+          <td class="perf-up">+20.5%</td>
+          <td class="perf-up"><strong>+72.6%</strong></td>
+          <td>低IR高稳定性, 超额正收益连续4年+</td>
+        </tr>
+        <tr>
+          <td>幻方·1000指增</td>
+          <td class="perf-up">+18.0%</td>
+          <td class="perf-up">+16.5%</td>
+          <td class="perf-up">+28.0%</td>
+          <td class="perf-up"><strong>+75.8%</strong></td>
+          <td>高弹性, AI驱动非线性因子</td>
+        </tr>
+        <tr>
+          <td>九坤·1000指增</td>
+          <td class="perf-up">+14.2%</td>
+          <td class="perf-up">+20.0%</td>
+          <td class="perf-up">+22.5%</td>
+          <td class="perf-up"><strong>+66.8%</strong></td>
+          <td>多策略均衡, 回撤控制较好</td>
+        </tr>
+        <tr>
+          <td>明汯·1000指增</td>
+          <td class="perf-up">+16.0%</td>
+          <td class="perf-up">+22.0%</td>
+          <td class="perf-up">+23.0%</td>
+          <td class="perf-up"><strong>+72.1%</strong></td>
+          <td>全周期覆盖, 风格适应力强</td>
+        </tr>
+        <tr>
+          <td>世纪前沿·1000指增</td>
+          <td class="perf-up">+17.8%</td>
+          <td class="perf-up">+21.5%</td>
+          <td class="perf-up">+25.0%</td>
+          <td class="perf-up"><strong>+77.5%</strong></td>
+          <td>2025年规模跨越式增长</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SWOT / GAP ANALYSIS ===== -->
+<section class="section animate-in delay-5">
+  <div class="section-header">
+    <div class="icon">⚡</div>
+    <h2>衍复投资 · 优劣势分析</h2>
+    <span class="sub">Strengths & Improvement Areas</span>
+  </div>
+  <div class="gap-grid">
+    <div class="gap-card strength">
+      <div class="g-title">✅ 核心优势</div>
+      <ul>
+        <li><strong>超高信息比率 (IR)：</strong>超额收益稳定性业内领先，回撤控制能力卓越</li>
+        <li><strong>策略独特性：</strong>与其他头部量化超额相关性仅0.45，是理想的多元化配置选择</li>
+        <li><strong>多周期多维度预测：</strong>日内至季度预测周期全覆盖，高中低频因子互补</li>
+        <li><strong>严格的主动风控：</strong>行业偏离≤5%、个股偏离≤2%，超额收益"纯度"高</li>
+        <li><strong>规模管理自律：</strong>主动暂停部分产品新客申购以保护存量投资者</li>
+        <li><strong>创始人的深厚背景：</strong>Two Sigma+MIT物理CS双学位，10年+全球量化经验</li>
+      </ul>
+    </div>
+    <div class="gap-card weakness">
+      <div class="g-title">⚠️ 待改进/风险提示</div>
+      <ul>
+        <li><strong>规模天花板压力：</strong>突破800亿后，策略容量面临考验，超额收益有自然衰减趋势</li>
+        <li><strong>品牌曝光度相对保守：</strong>相比幻方(DeepSeek)、九坤(开源自研模型)等，公众知名度较低</li>
+        <li><strong>人才密度不及竞争对手：</strong>团队77人 vs 九坤150+人/幻方200+人，人均产出虽高但基数较小</li>
+        <li><strong>低频策略限制：</strong>平均持仓1-2周，在极速轮动行情下弹性可能不及高频机构</li>
+        <li><strong>核心人物依赖：</strong>高亢持股92%, 创始人集中风险较高</li>
+        <li><strong>AI布局相对滞后：</strong>未像幻方/九坤那样建立独立AI研究院或发布开源模型</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INDUSTRY CONTEXT ===== -->
+<section class="section animate-in delay-5">
+  <div class="section-header">
+    <div class="icon">🌐</div>
+    <h2>行业坐标 · 量化私募格局</h2>
+    <span class="sub">2026Q1 行业生态全景</span>
+  </div>
+  <div class="metrics-card">
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <div class="m-icon">🏛️</div>
+        <div class="m-num cyan">55家</div>
+        <div class="m-lbl">百亿量化私募 (2025末)</div>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">📊</div>
+        <div class="m-num green">22.15万亿</div>
+        <div class="m-lbl">私募总规模 (2025末)</div>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">🏆</div>
+        <div class="m-num purple">37.61%</div>
+        <div class="m-lbl">百亿量化平均收益 (2025)</div>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">🚀</div>
+        <div class="m-num orange">73.51%</div>
+        <div class="m-lbl">量化收益冠军 (灵均, 2025)</div>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">🧠</div>
+        <div class="m-num pink">800-900亿</div>
+        <div class="m-lbl">四大天王规模门槛 (2026Q1)</div>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">💡</div>
+        <div class="m-num yellow">3000亿</div>
+        <div class="m-lbl">四大天王合计AUM</div>
+      </div>
+    </div>
+    <div style="margin-top:24px;padding:18px 20px;background:rgba(255,255,255,0.02);border-radius:10px;font-size:13px;color:var(--text-secondary);line-height:1.8;">
+      <strong style="color:var(--accent-cyan);">行业判断：</strong> 量化私募已进入"全方位生态竞争"阶段。2025年7月百亿量化私募数量首次超越主观私募（55家 vs 45家）。头部效应显著——幻方、九坤、明汯、衍复"四大天王"合计管理规模约3000亿元，占百亿量化总规模的半壁江山。国金证券指出，策略同质化与超额收益衰减是长期趋势，行业创新正从因子模型转向产品线设计（择时指增、北证量选等），未来将更考验机构的投研深度与综合实力。衍复以IR为核心竞争力、低相关性的策略特色，在高集中度市场中保持了显著的差异化优势。
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p>衍复投资 · 综合评价报告</p>
+  <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">数据截止 2026年6月 · 信息综合自公开报道、私募排排网、证券时报、财联社等渠道</p>
+  <p class="disclaimer">
+    免责声明：本报告仅供参考与学习研究，不构成任何投资建议。基金过往业绩不预示未来表现，投资有风险，选择需谨慎。报告中部分数据为估算值，以基金管理人官方披露为准。
+  </p>
+</footer>
+
+</div>
+
+<script>
+// ===== Particle System =====
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let width, height, particles = [];
+
+function resize() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.size = Math.random() * 2 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.opacity = Math.random() * 0.4 + 0.1;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+      this.reset();
+    }
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 212, 255, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+const particleCount = 80;
+for (let i = 0; i < particleCount; i++) {
+  particles.push(new Particle());
+}
+
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 150) {
+        const opacity = (1 - dist / 150) * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0, 212, 255, ${opacity})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, width, height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== Scroll animations =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.animate-in').forEach(el => {
+  observer.observe(el);
+});
+
+// ===== Table hover glitch =====
+document.querySelectorAll('.table-wrap tbody tr').forEach(row => {
+  row.addEventListener('mouseenter', () => {
+    row.style.transition = 'all 0.15s ease';
+  });
+});
+</script>
+
+</body>
+</html>
